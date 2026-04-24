@@ -1,0 +1,50 @@
+spring:
+  application.name: analytics-job-runner
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints.web:
+    exposure.include: health,info,metrics
+    base-path: /actuator
+  endpoint.health:
+    probes.enabled: true
+    show-details: never
+  health:
+    defaults.enabled: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} - %msg%n"
+
+# Infrastructure (not namespaced under jobs)
+clickhouse:
+  url: jdbc:clickhouse://172.17.1.106:8123/testdb
+  username: default
+  password: "Finvu@123"
+  socket-timeout: 300000
+  compression: false
+
+zoho:
+  workdrive:
+    enabled: true
+    token-url: https://accounts.zoho.in/oauth/v2/token
+    upload-url: https://www.zohoapis.in/workdrive/api/v1/upload
+    client-id: "1000.3PVOVQOXASE9QFNRRWU466LXHBS4QJ"
+    client-secret: "b067aa4aed81b02ffeb68583eb84af7e0bf27a5a10"
+    refresh-token: "1000.e297447965a57e554bb1f9adda1aaa1a.9e0e7407d299401df6245b031c3c77ba"
+    multipart-file-field: content
+    override-existing: true
+    max-attempts: 3
+    initial-backoff-ms: 500
+
+# Job toggles only (billing SQL: see BillingLogRepository)
+jobs:
+  billing:
+    export:
+      cron: "0 0 3 3 * *"
+      upload-conflict-mode: OVERWRITE
+      use-month-subfolders: true
+      zoho-parent-folder-id: "4ksftea0e15a969f14a2aab3c4f54da1cb3c1"
+      artefact-path: /tmp/billing-exports
